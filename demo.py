@@ -19,6 +19,7 @@ def main():
     # 3. Display the class average
     print("\n[2] CLASS AVERAGE")
     print(f"Class Average: {record.class_average():.2f}")
+    print(f"Passing Rate: {record.passing_rate()}%")
 
     # 4. Display the top 3 students
     print("\n[3] TOP 3 STUDENTS")
