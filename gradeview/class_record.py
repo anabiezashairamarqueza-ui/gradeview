@@ -97,6 +97,13 @@ class ClassRecord:
                 failing.append(student)
         return failing
 
+    def passing_rate(self):
+        """Return the percent of students whose average is passing."""
+        if len(self._students) == 0:
+            return 0
+        passed = len(self._students) - len(self.failing_students())
+        return round(passed / len(self._students) * 100, 2)
+
     def __len__(self):
         """Return the number of students, so len(record) works."""
         return len(self._students)
