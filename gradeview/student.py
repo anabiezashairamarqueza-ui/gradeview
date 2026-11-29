@@ -107,6 +107,12 @@ class Student:
         else:
             return 5.0
 
+    def highest_score(self):
+        """Return the student's highest score, or 0 if there are no scores."""
+        if len(self._scores) == 0:
+            return 0
+        return max(self._scores)
+
     def __repr__(self):
         """Return how the student looks when printed."""
         return f"Student('{self._name}', average={self.average()})"
