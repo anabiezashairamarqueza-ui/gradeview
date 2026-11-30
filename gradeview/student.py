@@ -124,3 +124,4 @@ class Student:
     def __lt__(self, other):
         """A student is 'less than' another if their average is lower."""
         return self.average() < other.average()
+ 
