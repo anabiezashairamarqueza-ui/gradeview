@@ -60,7 +60,7 @@ class ChartReport(Report):
 
         plt.bar(names, averages)
         plt.axhline(self._record.PASSING_SCORE, color="red", linestyle="--", label="Passing")
-        plt.title("Student averages")
+        plt.title(f"Student averages: {self._record.get_course_name()}")
         plt.ylabel("Average score")
         plt.ylim(0, 100)
         plt.legend()
