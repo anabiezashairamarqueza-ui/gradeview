@@ -4,7 +4,6 @@ import csv
 
 from .student import Student
 
-
 class ClassRecord:
     """A class record that holds many Student objects.
 
@@ -133,11 +132,3 @@ class ClassRecord:
     def __repr__(self):
         """Return how the class record looks when printed."""
         return f"ClassRecord('{self._course_name}', students={len(self)})"
-
-
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
