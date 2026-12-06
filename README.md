@@ -6,11 +6,21 @@ Built for the DS212 Object-Oriented Programming final project (DS2B-G5).
 
 ## Installation
 
-Coming soon on PyPI:
+You need Python 3.8 or newer. Install gradeview straight from GitHub:
 
 ```bash
-pip install gradeview
+pip install git+https://github.com/anabiezashairamarqueza-ui/gradeview.git
 ```
+
+Or download the code and install it from the project folder:
+
+```bash
+git clone https://github.com/anabiezashairamarqueza-ui/gradeview.git
+cd gradeview
+pip install .
+```
+
+The only other library it needs is matplotlib, which pip installs for you (it is also listed in `requirements.txt`).
 
 ## Quick start
 
@@ -25,12 +35,55 @@ print(record.failing_students())  # students below 75
 
 top = record.top_students(1)[0]
 print(top.letter_grade(), top.ph_grade())  # e.g. B 1.75
+print(top.highest_score(), top.lowest_score())
+
+print(record.find_student("UCI-MAT-001"))  # look up a student by ID
+print(record.grade_distribution())         # how many got A, B, C, D, F
+print(record.passing_rate())               # percent of students passing
 
 TextReport(record).generate()     # prints a summary
 ChartReport(record).generate()    # draws a bar chart
 ```
 
+Helper functions are in `gradeview.utils`:
+
+```python
+from gradeview import ph_remark, is_valid_score
+
+ph_remark(1.75)        # "Passed"
+ph_remark(3.25)        # "Conditional"
+is_valid_score("85")   # True
+```
+
 The CSV needs a `name` column and a `student_id` column. Every other column is treated as a score from 0 to 100.
+
+## Running the demo and the tests
+
+```bash
+python demo.py                          # prints a full report and shows a chart
+python -m unittest discover -s tests -v # runs all the unit tests
+```
+
+In Google Colab, use `%run demo.py` so the chart appears.
+
+## Project structure
+
+```
+gradeview/
+├── gradeview/
+│   ├── __init__.py       # makes the classes easy to import
+│   ├── student.py        # Student class
+│   ├── class_record.py   # ClassRecord class
+│   ├── report.py         # Report, TextReport, ChartReport
+│   └── utils.py          # helper functions
+├── tests/                # unit tests for each part
+├── demo.py               # demonstration script
+├── sample_scores.csv     # sample data
+├── pyproject.toml        # setup file for pip install
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
 
 ## Sample data
 
@@ -54,6 +107,8 @@ classDiagram
     +average() float
     +letter_grade() str
     +ph_grade() float
+    +highest_score() float
+    +lowest_score() float
     +__repr__() str
     +__eq__(other) bool
     +__lt__(other) bool
@@ -66,6 +121,9 @@ classDiagram
     +class_average() float
     +top_students(n) list
     +failing_students() list
+    +passing_rate() float
+    +find_student(student_id) Student
+    +grade_distribution() dict
     +__len__() int
   }
   class Report {
@@ -98,11 +156,13 @@ classDiagram
 
 DS2B-G5:
 
-- Abragan, Ira Marie
-- Añabieza, Shaira Marqueza
-- Catanus, Baby Grace
-- Fiola, Hopelyn Grace
-- Lauzon, Angel Janelle
+| Member | Role |
+|---|---|
+| Añabieza, Shaira Marqueza | Group leader: repository setup, real data, `ph_grade()`, setup files, README, integration test |
+| Abragan, Ira Marie | `Student` class: `highest_score()`, `lowest_score()`, Student tests |
+| Catanus, Baby Grace | `ClassRecord` class: `passing_rate()`, `find_student()`, `grade_distribution()`, ClassRecord tests |
+| Fiola, Hopelyn Grace | `Report` classes: chart title and readable chart labels, Report tests |
+| Lauzon, Angel Janelle | `demo.py`, helper functions in `utils.py`, utils tests |
 
 ## License
 
