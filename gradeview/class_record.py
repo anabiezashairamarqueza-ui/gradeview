@@ -4,7 +4,6 @@ import csv
 
 from .student import Student
 
-
 class ClassRecord:
     """A class record that holds many Student objects.
 
@@ -37,7 +36,7 @@ class ClassRecord:
             ClassRecord: A record filled with the students from the file.
         """
         record = cls(course_name)
-        with open(path) as file:
+        with open(path, newline="", encoding="utf-8") as file:
             reader = csv.reader(file)
             next(reader)  # skip the header row
             for row in reader:
@@ -103,6 +102,28 @@ class ClassRecord:
             return 0
         passed = len(self._students) - len(self.failing_students())
         return round(passed / len(self._students) * 100, 2)
+
+    def find_student(self, student_id):
+        """Return the student with this ID, or None if not found.
+
+        Args:
+            student_id (str): The ID number to look for.
+        """
+        for student in self._students:
+            if student.get_student_id() == student_id:
+                return student
+        return None
+
+    def grade_distribution(self):
+        """Return how many students got each letter grade.
+
+        Returns:
+            dict: For example {"A": 0, "B": 1, "C": 0, "D": 2, "F": 17}.
+        """
+        counts = {"A": 0, "B": 0, "C": 0, "D": 0, "F": 0}
+        for student in self._students:
+            counts[student.letter_grade()] = counts[student.letter_grade()] + 1
+        return counts
 
     def __len__(self):
         """Return the number of students, so len(record) works."""
