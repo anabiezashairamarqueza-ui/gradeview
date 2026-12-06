@@ -113,15 +113,22 @@ class Student:
             return 0
         return max(self._scores)
 
+    def lowest_score(self):
+        """Return the student's lowest score, or 0 if there are no scores."""
+        if len(self._scores) == 0:
+            return 0
+        return min(self._scores)
+
     def __repr__(self):
         """Return how the student looks when printed."""
         return f"Student('{self._name}', average={self.average()})"
 
     def __eq__(self, other):
         """Two students are equal if they have the same ID number."""
+        if not isinstance(other, Student):
+            return NotImplemented
         return self._student_id == other._student_id
 
     def __lt__(self, other):
         """A student is 'less than' another if their average is lower."""
         return self.average() < other.average()
- 
