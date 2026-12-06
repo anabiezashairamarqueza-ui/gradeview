@@ -63,5 +63,7 @@ class ChartReport(Report):
         plt.title(f"Student averages: {self._record.get_course_name()}")
         plt.ylabel("Average score")
         plt.ylim(0, 100)
+        plt.xticks(rotation=45, ha="right")  # tilt the names so they do not overlap
         plt.legend()
+        plt.tight_layout()
         plt.show()
