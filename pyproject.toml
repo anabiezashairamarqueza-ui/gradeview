@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gradeview"
+version = "1.0.0"
+description = "A simple Python library for analyzing student grades, including averages, letter grades, top students, and charts."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.8"
+dependencies = ["matplotlib>=3.0"]
+authors = [
+    { name = "Ira Marie Abragan" },
+    { name = "Shaira Marqueza Añabieza" },
+    { name = "Baby Grace Catanus" },
+    { name = "Hopelyn Grace Fiola" },
+    { name = "Angel Janelle Lauzon" },
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/anabiezashairamarqueza-ui/gradeview"
+
+[tool.setuptools]
+packages = ["gradeview"]
