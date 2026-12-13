@@ -1,0 +1,33 @@
+Class report: DS212
+Students: 30
+Grading scheme: GradingScheme(terms: midterm=50%, final=50% | parts: attendance=10%, recitation=10%, quizzes=20%, assignments=10%, pit=20%, major_exam=30%)
+Class average (final rating): 79.31
+Passing rate: 70.0%
+
+Class average per term:
+  midterm: 78.39
+  final: 80.23
+
+Class average per part:
+  attendance: 88.46
+  recitation: 82.72
+  quizzes: 77.84
+  assignments: 86.08
+  pit: 81.52
+  major_exam: 72.38
+
+Top students:
+  1. Student 13 - 96.16 (A, 1.25 Passed)
+  2. Student 22 - 93.86 (A, 1.5 Passed)
+  3. Student 15 - 89.81 (B, 1.75 Passed)
+
+Below passing (75): 9
+  - Student 01 - 67.2 (midterm 64.99, final 69.42; needs help in major_exam)
+  - Student 02 - 69.39 (midterm 69.2, final 69.59; needs help in major_exam)
+  - Student 04 - 62.42 (midterm 64.88, final 59.96; needs help in major_exam)
+  - Student 05 - 71.58 (midterm 68.29, final 74.88; needs help in major_exam)
+  - Student 08 - 70.17 (midterm 69.32, final 71.02; needs help in major_exam)
+  - Student 09 - 72.86 (midterm 70.82, final 74.9; needs help in major_exam)
+  - Student 10 - 71.9 (midterm 70.35, final 73.45; needs help in major_exam)
+  - Student 24 - 74.42 (midterm 73.97, final 74.86; needs help in major_exam)
+  - Student 25 - 69.81 (midterm 66.05, final 73.58; needs help in quizzes)

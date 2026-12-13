@@ -1,0 +1,45 @@
+Level groups: DS212
+
+Group 1 (average 90.62)
+  - Student 13 (96.16)
+  - Student 22 (93.86)
+  - Student 15 (89.81)
+  - Student 19 (86.78)
+  - Student 26 (86.51)
+
+Group 2 (average 84.95)
+  - Student 27 (86.42)
+  - Student 30 (86.03)
+  - Student 06 (84.56)
+  - Student 14 (84.47)
+  - Student 11 (83.28)
+
+Group 3 (average 80.89)
+  - Student 23 (82.92)
+  - Student 20 (80.67)
+  - Student 21 (80.57)
+  - Student 28 (80.36)
+  - Student 29 (79.91)
+
+Group 4 (average 78.44)
+  - Student 17 (79.75)
+  - Student 16 (79.3)
+  - Student 07 (78.75)
+  - Student 18 (78.73)
+  - Student 03 (75.65)
+
+Group 5 (average 73.18)
+  - Student 12 (75.16)
+  - Student 24 (74.42)
+  - Student 09 (72.86)
+  - Student 10 (71.9)
+  - Student 05 (71.58)
+
+Group 6 (average 67.8)
+  - Student 08 (70.17)
+  - Student 25 (69.81)
+  - Student 02 (69.39)
+  - Student 01 (67.2)
+  - Student 04 (62.42)
+
+Difference between the highest and lowest group average: 22.82
