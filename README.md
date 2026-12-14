@@ -1,5 +1,7 @@
 # gradeview
 
+**PyPI:** https://pypi.org/project/gradeview/ · **GitHub:** https://github.com/anabiezashairamarqueza-ui/gradeview
+
 A Python library for analyzing a **Philippine college class record**. It reads a class record with a **Midterm and a Final term**, each with attendance, recitation, quizzes, assignments, PIT and a major exam. It computes each student's **term grades and final rating**, letter grade and **USTP grade (1.0 to 5.0)**, finds students who need help, makes **fair student groups**, and saves reports and charts.
 
 ## Installation
@@ -73,22 +75,22 @@ Save the class record from Excel or Google Sheets as a CSV file that looks like 
 
 ## Sample outputs
 
-These files were made by running `python demo.py` on the sample class record. They are saved in the [`outputs`](outputs) folder, so you can see the results without running anything.
+These files were made by running `python demo.py` on the sample class record. They are saved in the [`outputs`](https://github.com/anabiezashairamarqueza-ui/gradeview/tree/main/outputs) folder, so you can see the results without running anything.
 
 **Final rating of every student** (red line = passing grade of 75)
 
-![Final ratings](outputs/final_ratings.png)
+![Final ratings](https://raw.githubusercontent.com/anabiezashairamarqueza-ui/gradeview/main/outputs/final_ratings.png)
 
 **Class average in each part of the class record, for the midterm and final term**
 
-![Class average per part](outputs/component_averages.png)
+![Class average per part](https://raw.githubusercontent.com/anabiezashairamarqueza-ui/gradeview/main/outputs/component_averages.png)
 
 **Text reports:**
 
-- [class_report.txt](outputs/class_report.txt): class average per term and part, passing rate, top students, and students below passing with their term grades and weakest part
-- [balanced_groups.txt](outputs/balanced_groups.txt): 6 fair groups, with group averages only **1.71** points apart
-- [random_groups.txt](outputs/random_groups.txt): 6 random groups, with group averages **9.8** points apart
-- [level_groups.txt](outputs/level_groups.txt): 6 groups from highest to lowest grades, for remediation
+- [class_report.txt](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/outputs/class_report.txt): class average per term and part, passing rate, top students, and students below passing with their term grades and weakest part
+- [balanced_groups.txt](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/outputs/balanced_groups.txt): 6 fair groups, with group averages only **1.71** points apart
+- [random_groups.txt](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/outputs/random_groups.txt): 6 random groups, with group averages **9.8** points apart
+- [level_groups.txt](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/outputs/level_groups.txt): 6 groups from highest to lowest grades, for remediation
 
 ## Use cases
 
@@ -99,7 +101,7 @@ These files were made by running `python demo.py` on the sample class record. Th
 5. **Random groups for activities and recitation** with RandomGrouper
 6. **Seeing which part of the grading is hardest** for the whole class
 
-Each use case is explained with code in [docs/use_cases.md](docs/use_cases.md).
+Each use case is explained with code in [docs/use_cases.md](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/docs/use_cases.md).
 
 ## Class diagram
 
@@ -212,9 +214,9 @@ classDiagram
 
 ## Sequence diagram
 
-The order in which the methods are called, from loading the CSV to saving the reports, is shown in [docs/sequence_diagram.md](docs/sequence_diagram.md). A plain text version is in [docs/sequence_diagram.txt](docs/sequence_diagram.txt).
+The order in which the methods are called, from loading the CSV to saving the reports, is shown in [docs/sequence_diagram.md](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/docs/sequence_diagram.md). A plain text version is in [docs/sequence_diagram.txt](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/docs/sequence_diagram.txt).
 
-![Sequence diagram](docs/sequence_diagram.png)
+![Sequence diagram](https://raw.githubusercontent.com/anabiezashairamarqueza-ui/gradeview/main/docs/sequence_diagram.png)
 
 ## OOP concepts used
 
@@ -276,4 +278,4 @@ gradeview/
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+MIT License. See [LICENSE](https://github.com/anabiezashairamarqueza-ui/gradeview/blob/main/LICENSE).
