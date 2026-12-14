@@ -1,0 +1,51 @@
+GRADEVIEW SEQUENCE DIAGRAM (text version)
+=========================================
+The order in which classes and methods are called when a teacher uses gradeview.
+Read from top to bottom. "->" means "calls", "<-" means "returns".
+
+1. SET THE WEIGHTS AND LOAD THE CLASS RECORD
+   Teacher       -> GradingScheme(weights, term_weights)
+   GradingScheme    checks that each set of weights adds up to 100
+   Teacher       <- scheme
+   Teacher       -> ClassRecord.from_csv(path, course, scheme)
+      for each score column:
+         ClassRecord   -> GradingScheme.find_column(column_name)
+         ClassRecord   <- (term, part), e.g. ("midterm", "quizzes")
+      reads the HPS (Highest Possible Score) row
+      for each student row:
+         ClassRecord   -> Student(name, id, scheme)
+         for each score:
+            ClassRecord -> Student.add_score(term, part, score, HPS)   (saved as a percent)
+         ClassRecord   -> ClassRecord.add_student(student)
+   Teacher       <- record
+
+2. COMPUTE THE RESULTS
+   Teacher       -> ClassRecord.class_average()
+      for each student:
+         ClassRecord   -> Student.average()
+            for each term (midterm, final):
+               Student       -> Student.term_grade(term)
+               Student       -> GradingScheme.compute(part averages of the term)
+               Student       <- term grade (e.g. midterm grade)
+            Student       -> GradingScheme.compute_final(term grades)
+            Student       <- final rating
+         ClassRecord   <- final rating
+   Teacher       <- class average
+
+3. MAKE BALANCED GROUPS
+   Teacher       -> BalancedGrouper(record, 6)
+   Teacher       -> BalancedGrouper.make_groups()
+      BalancedGrouper -> ClassRecord.get_students()
+      BalancedGrouper    ranks the students (sorted, uses Student.__lt__)
+      for each student, in snake order 1,2,...,6,6,...,2,1:
+         BalancedGrouper -> Group.add_member(student)
+   Teacher       <- list of groups
+
+4. SAVE THE REPORTS
+   Teacher       -> TextReport(record).save("outputs/class_report.txt")
+      TextReport    -> ClassRecord.class_average(), component_averages(),
+                       top_students(), failing_students()
+   Teacher       <- text file saved
+   Teacher       -> ChartReport(record).save("outputs/final_ratings.png")
+      ChartReport   -> Student.average() for each student
+   Teacher       <- chart saved
