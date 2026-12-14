@@ -1,85 +1,260 @@
 # gradeview
 
-A Python library for analyzing student grades. Load a class record from a CSV file, then get averages, letter grades (A–F), Philippine grades (1.0–5.0), top students, students below passing, and a bar chart.
-
-Built for the DS212 Object-Oriented Programming final project (DS2B-G5).
+A Python library for analyzing a **Philippine college class record**. It reads a class record with a **Midterm and a Final term**, each with attendance, recitation, quizzes, assignments, PIT and a major exam. It computes each student's **term grades and final rating**, letter grade and **USTP grade (1.0 to 5.0)**, finds students who need help, makes **fair student groups**, and saves reports and charts.
 
 ## Installation
 
-You need Python 3.8 or newer. Install gradeview straight from GitHub:
-
 ```bash
-pip install git+https://github.com/anabiezashairamarqueza-ui/gradeview.git
+pip install gradeview
 ```
 
-Or download the code and install it from the project folder:
+gradeview needs Python 3.8 or newer. It also installs matplotlib, which it uses to draw the charts.
 
-```bash
-git clone https://github.com/anabiezashairamarqueza-ui/gradeview.git
-cd gradeview
-pip install .
-```
+## What it does
 
-The only other library it needs is matplotlib, which pip installs for you (it is also listed in `requirements.txt`).
+- **Reads a real class record:** two grading periods (Midterm and Final), each with attendance, recitation, quizzes, assignments, PIT and a major exam, and many entries per part, each with its own Highest Possible Score (HPS)
+- **Teacher-set weights:** for each part (for example attendance 10%, recitation 10%, quizzes 20%, assignments 10%, PIT 20%, major exam 30%) and for each term (for example midterm 50%, final 50%)
+- **Grades:** midterm grade, final term grade, final rating, letter grade (A to F), USTP grade (1.0 to 5.0) and remark (Passed, Conditional, Failed)
+- **Mid-semester ready:** before the final term has scores, the final rating is simply the midterm grade
+- **Class results:** class average, passing rate, top students, students below passing, grade distribution, and the class average per term and per part
+- **Finds where students need help:** the weakest part of each student
+- **Grouping:** random groups, balanced mixed-ability groups, and same-level groups for remediation
+- **Reports you can keep:** text reports and charts, shown on screen or saved to files
 
 ## Quick start
 
 ```python
-from gradeview import ClassRecord, TextReport, ChartReport
+from gradeview import ClassRecord, GradingScheme, TextReport, ChartReport, BalancedGrouper, GroupReport
 
-record = ClassRecord.from_csv("sample_scores.csv", "DS212")
+# 1. Set how much each part and each term counts (each set must add up to 100)
+scheme = GradingScheme(
+    {"attendance": 10, "recitation": 10, "quizzes": 20, "assignments": 10, "pit": 20, "major_exam": 30},
+    {"midterm": 50, "final": 50},
+)
 
-print(record.class_average())     # average of the whole class
-print(record.top_students(3))     # the 3 highest averages
-print(record.failing_students())  # students below 75
+# 2. Load the class record saved from Excel as CSV
+record = ClassRecord.from_csv("sample_class_record.csv", "DS212", scheme)
 
-top = record.top_students(1)[0]
-print(top.letter_grade(), top.ph_grade())  # e.g. B 1.75
-print(top.highest_score(), top.lowest_score())
+# 3. See the results
+print(record.class_average())        # 79.31
+print(record.passing_rate())         # 70.0
+print(record.term_averages())        # {"midterm": 78.39, "final": 80.23}
+print(record.component_averages())   # class average of each part
 
-print(record.find_student("UCI-MAT-001"))  # look up a student by ID
-print(record.grade_distribution())         # how many got A, B, C, D, F
-print(record.passing_rate())               # percent of students passing
+student = record.find_student("S-001")
+print(student.term_grades())         # {"midterm": 64.99, "final": 69.42}
+print(student.average(), student.letter_grade(), student.ph_grade())
+print(student.weakest_component())   # the part this student needs help in
 
-TextReport(record).generate()     # prints a summary
-ChartReport(record).generate()    # draws a bar chart
+# 4. Make 6 fair groups
+groups = BalancedGrouper(record, 6).make_groups()
+
+# 5. Save reports and charts
+TextReport(record).save("class_report.txt")
+ChartReport(record).save("final_ratings.png")
+GroupReport(record, groups, "Project groups").save("project_groups.txt")
 ```
 
-Helper functions are in `gradeview.utils`:
+## How to prepare the class record CSV
 
-```python
-from gradeview import ph_remark, is_valid_score
+Save the class record from Excel or Google Sheets as a CSV file that looks like this:
 
-ph_remark(1.75)        # "Passed"
-ph_remark(3.25)        # "Conditional"
-is_valid_score("85")   # True
+| name | student_id | midterm_attendance | midterm_recitation_1 | midterm_quizzes_1 | midterm_assignments_1 | midterm_pit | midterm_major_exam | final_attendance | final_quizzes_1 | ... | final_major_exam |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| HPS | | 18 | 10 | 20 | 10 | 100 | 60 | 17 | 20 | ... | 80 |
+| Student 01 | S-001 | 13 | 6 | 14 | 6 | 67 | 38 | 14 | 14 | ... | 48 |
+| Student 02 | S-002 | 17 | 9 | 18 | 9 | 89 | 53 | 16 | 19 | ... | 70 |
+
+- **Column 1** is the name and **column 2** is the student ID.
+- **Every score column starts with its term, then its part,** such as `midterm_quizzes_1`, `midterm_attendance` or `final_major_exam`. You can have as many columns per part as you need.
+- **Attendance** is the number of meetings attended, with the number of meetings as its HPS (for example 16 out of 18).
+- **The HPS row** (Highest Possible Score) comes right after the header. A score of 18 with an HPS of 20 counts as 90%. Without an HPS row, every score is treated as out of 100.
+- **An empty cell** means the student has no score there yet. It is skipped, not counted as zero.
+
+## Sample outputs
+
+These files were made by running `python demo.py` on the sample class record. They are saved in the [`outputs`](outputs) folder, so you can see the results without running anything.
+
+**Final rating of every student** (red line = passing grade of 75)
+
+![Final ratings](outputs/final_ratings.png)
+
+**Class average in each part of the class record, for the midterm and final term**
+
+![Class average per part](outputs/component_averages.png)
+
+**Text reports:**
+
+- [class_report.txt](outputs/class_report.txt): class average per term and part, passing rate, top students, and students below passing with their term grades and weakest part
+- [balanced_groups.txt](outputs/balanced_groups.txt): 6 fair groups, with group averages only **1.71** points apart
+- [random_groups.txt](outputs/random_groups.txt): 6 random groups, with group averages **9.8** points apart
+- [level_groups.txt](outputs/level_groups.txt): 6 groups from highest to lowest grades, for remediation
+
+## Use cases
+
+1. **Computing midterm grades, final term grades and final ratings** (the best use case): every score, weight and HPS handled the same way every time
+2. **Finding students who need help early,** and in which part
+3. **Fair groups for group projects** with BalancedGrouper
+4. **Remediation and enrichment groups** with LevelGrouper
+5. **Random groups for activities and recitation** with RandomGrouper
+6. **Seeing which part of the grading is hardest** for the whole class
+
+Each use case is explained with code in [docs/use_cases.md](docs/use_cases.md).
+
+## Class diagram
+
+```mermaid
+classDiagram
+    class GradingScheme {
+        -_weights : dict
+        -_term_weights : dict
+        +get_components() list
+        +get_terms() list
+        +get_weight(component) int
+        +get_term_weight(term) int
+        +find_column(column_name) tuple
+        +compute(component_averages) float
+        +compute_final(term_grades) float
+    }
+    class Student {
+        -_name : str
+        -_student_id : str
+        -_scheme : GradingScheme
+        -_scores : dict
+        +add_score(term, component, score, max_score)
+        +component_average(term, component) float
+        +component_averages(term) dict
+        +term_grade(term) float
+        +term_grades() dict
+        +average() float
+        +letter_grade(term) str
+        +ph_grade(term) float
+        +highest_score() float
+        +lowest_score() float
+        +weakest_component() str
+        +#95;#95;eq#95;#95;(other) bool
+        +#95;#95;lt#95;#95;(other) bool
+    }
+    class ClassRecord {
+        -_course_name : str
+        -_scheme : GradingScheme
+        -_students : list
+        +from_csv(path, course_name, scheme)$ ClassRecord
+        +add_student(student)
+        +class_average() float
+        +top_students(n) list
+        +failing_students() list
+        +passing_rate() float
+        +find_student(student_id) Student
+        +grade_distribution() dict
+        +component_averages(term) dict
+        +term_averages() dict
+        +#95;#95;len#95;#95;() int
+    }
+    class Group {
+        -_name : str
+        -_members : list
+        +add_member(student)
+        +average() float
+    }
+    class Grouper {
+        #_record : ClassRecord
+        #_number_of_groups : int
+        +make_groups() list
+        +spread(groups) float
+    }
+    class RandomGrouper {
+        +make_groups() list
+    }
+    class BalancedGrouper {
+        +make_groups() list
+    }
+    class LevelGrouper {
+        +make_groups() list
+    }
+    class Report {
+        #_record : ClassRecord
+        +generate()
+        +save(path)
+    }
+    class TextReport {
+        +generate()
+        +save(path)
+    }
+    class ChartReport {
+        +draw()
+        +generate()
+        +save(path)
+    }
+    class ComponentChartReport {
+        +draw()
+    }
+    class GroupReport {
+        -_groups : list
+        +generate()
+        +save(path)
+    }
+
+    ClassRecord "1" *-- "many" Student : contains
+    ClassRecord --> GradingScheme : uses
+    Student --> GradingScheme : uses
+    Grouper <|-- RandomGrouper
+    Grouper <|-- BalancedGrouper
+    Grouper <|-- LevelGrouper
+    Grouper --> ClassRecord : groups
+    Group o-- Student : members
+    Report <|-- TextReport
+    Report <|-- ChartReport
+    ChartReport <|-- ComponentChartReport
+    Report <|-- GroupReport
+    Report --> ClassRecord : reports on
 ```
 
-The CSV needs a `name` column and a `student_id` column. Every other column is treated as a score from 0 to 100.
+## Sequence diagram
+
+The order in which the methods are called, from loading the CSV to saving the reports, is shown in [docs/sequence_diagram.md](docs/sequence_diagram.md). A plain text version is in [docs/sequence_diagram.txt](docs/sequence_diagram.txt).
+
+![Sequence diagram](docs/sequence_diagram.png)
+
+## OOP concepts used
+
+| Concept | Where |
+|---|---|
+| Encapsulation | Private attributes such as `_scores`, `_weights` and `_term_weights`, read through get methods. `add_score()` rejects scores above the HPS, and `GradingScheme` rejects weights that do not add up to 100 |
+| Inheritance | `TextReport`, `ChartReport` and `GroupReport` inherit from `Report`. `ComponentChartReport` inherits from `ChartReport`. `RandomGrouper`, `BalancedGrouper` and `LevelGrouper` inherit from `Grouper` |
+| Polymorphism | Each report has its own `generate()` and `save()`. Each grouper has its own `make_groups()` |
+| Composition | A `ClassRecord` contains `Student` objects. A `Group` holds students. Students and the record use a `GradingScheme` |
+| Dunder methods | `__repr__`, `__eq__`, `__lt__` (used to rank students) and `__len__` |
+| Class method | `ClassRecord.from_csv()` builds a record from a file |
 
 ## Running the demo and the tests
 
 ```bash
-python demo.py                          # prints a full report and shows a chart
-python -m unittest discover -s tests -v # runs all the unit tests
+python demo.py                            # prints the results and saves them in the outputs folder
+python -m unittest discover -s tests -v   # runs all 44 unit tests
 ```
 
-In Google Colab, use `%run demo.py` so the chart appears.
+In Google Colab, use `%run demo.py` so the charts appear.
 
 ## Project structure
 
 ```
 gradeview/
 ├── gradeview/
-│   ├── __init__.py       # makes the classes easy to import
-│   ├── student.py        # Student class
-│   ├── class_record.py   # ClassRecord class
-│   ├── report.py         # Report, TextReport, ChartReport
-│   └── utils.py          # helper functions
-├── tests/                # unit tests for each part
-├── demo.py               # demonstration script
-├── sample_scores.csv     # sample data
-├── pyproject.toml        # setup file for pip install
+│   ├── __init__.py        # makes the classes easy to import, holds the version
+│   ├── grading.py         # GradingScheme (term and part weights)
+│   ├── student.py         # Student
+│   ├── class_record.py    # ClassRecord
+│   ├── grouping.py        # Group, Grouper, RandomGrouper, BalancedGrouper, LevelGrouper
+│   ├── report.py          # Report, TextReport, ChartReport, ComponentChartReport, GroupReport
+│   └── utils.py           # helper functions
+├── tests/                 # unit tests for each module
+├── docs/                  # use cases and sequence diagram
+├── outputs/               # reports and charts made by demo.py
+├── demo.py
+├── sample_class_record.csv
+├── pyproject.toml
+├── setup.py
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -87,83 +262,18 @@ gradeview/
 
 ## Sample data
 
-`sample_scores.csv` contains real, anonymized grades of the first 20 students in the Mathematics class of the UCI Student Performance dataset. The original grades use Portugal's 0–20 scale, so we multiplied them by 5 to get scores from 0 to 100. The columns `period1`, `period2` and `final` are the first-period, second-period and final grades (G1, G2 and G3 in the original data). The students had no names in the dataset, so they are labeled Student 01 to Student 20.
-
-Note: in Portugal the passing grade is 10 out of 20 (50 out of 100), while gradeview uses 75 by default, so most of these students show up as below passing.
-
-Source: Cortez, P. (2008). *Student Performance* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5TG7T (licensed under CC BY 4.0).
-
-## Class diagram
-
-```mermaid
-classDiagram
-  class Student {
-    -_name : str
-    -_student_id : str
-    -_scores : list
-    +get_name() str
-    +get_scores() list
-    +add_score(score)
-    +average() float
-    +letter_grade() str
-    +ph_grade() float
-    +highest_score() float
-    +lowest_score() float
-    +__repr__() str
-    +__eq__(other) bool
-    +__lt__(other) bool
-  }
-  class ClassRecord {
-    -_course_name : str
-    -_students : list
-    +from_csv(path)$ ClassRecord
-    +add_student(student)
-    +class_average() float
-    +top_students(n) list
-    +failing_students() list
-    +passing_rate() float
-    +find_student(student_id) Student
-    +grade_distribution() dict
-    +__len__() int
-  }
-  class Report {
-    #_record : ClassRecord
-    +generate()
-  }
-  class TextReport {
-    +generate()
-  }
-  class ChartReport {
-    +generate()
-  }
-  ClassRecord "1" *-- "many" Student : contains
-  Report o-- ClassRecord : uses
-  Report <|-- TextReport
-  Report <|-- ChartReport
-```
-
-## OOP concepts used
-
-| Concept | Where |
-|---|---|
-| Encapsulation | `Student` and `ClassRecord` keep their data private (`_scores`, `_students`) behind getter methods |
-| Inheritance | `TextReport` and `ChartReport` inherit from `Report` |
-| Polymorphism | Each report overrides `generate()` in its own way |
-| Dunder methods | `__repr__`, `__eq__`, `__lt__`, `__len__` |
-| Composition | A `ClassRecord` contains many `Student` objects |
+`sample_class_record.csv` is a **made-up class record** of 30 students, created only to show how gradeview works. The names, ID numbers and scores are not real, so no real student's grades are shared. It has a Midterm and a Final term with 13 score columns each: attendance, 3 recitations, 4 quizzes, 3 assignments, a PIT and a major exam. Two cells are empty on purpose (Student 07's midterm quiz 2 and Student 19's final assignment 2) to show how missing scores are handled.
 
 ## Contributors
 
-DS2B-G5:
-
-| Member | Role |
-|---|---|
-| Añabieza, Shaira Marqueza | Group leader: repository setup, real data, `ph_grade()`, setup files, README, integration test |
-| Abragan, Ira Marie | `Student` class: `highest_score()`, `lowest_score()`, Student tests |
-| Catanus, Baby Grace | `ClassRecord` class: `passing_rate()`, `find_student()`, `grade_distribution()`, ClassRecord tests |
-| Fiola, Hopelyn Grace | `Report` classes: chart title and readable chart labels, Report tests |
-| Lauzon, Angel Janelle | `demo.py`, helper functions in `utils.py`, utils tests |
+| Member | Role | Main work |
+|---|---|---|
+| Añabieza, Shaira Marqueza T. | Group leader | Repository, GradingScheme (term and part weights), sample class record, documentation, sequence diagram, setup files, reviewing pull requests |
+| Abragan, Ira Marie T. | Student class | Scores per term and part, term grades, final rating, weakest part |
+| Catanus, Baby Grace L. | ClassRecord class | Reading the two-term class record with the HPS row, class average per term and part |
+| Fiola, Hopelyn Grace B. | Reports | Saving reports, ComponentChartReport, GroupReport, sample outputs |
+| Lauzon, Angel Janelle M. | Grouping and demo | Grouping module, demo.py |
 
 ## License
 
-MIT
+MIT License. See [LICENSE](LICENSE).
