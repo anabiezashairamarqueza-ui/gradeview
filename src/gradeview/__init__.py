@@ -18,7 +18,7 @@ from .grouping import Group, Grouper, RandomGrouper, BalancedGrouper, LevelGroup
 from .report import Report, TextReport, ChartReport, ComponentChartReport, GroupReport
 from .utils import is_valid_score, ph_remark, format_percent
 
-__version__ = "2.0.0"
+__version__ = "2.0.1"
 __all__ = [
     "GradingScheme",
     "DEFAULT_WEIGHTS",

@@ -232,6 +232,7 @@ The order in which the methods are called, from loading the CSV to saving the re
 ## Running the demo and the tests
 
 ```bash
+pip install -e .                          # installs the package from the src folder
 python demo.py                            # prints the results and saves them in the outputs folder
 python -m unittest discover -s tests -v   # runs all 44 unit tests
 ```
@@ -242,14 +243,15 @@ In Google Colab, use `%run demo.py` so the charts appear.
 
 ```
 gradeview/
-├── gradeview/
-│   ├── __init__.py        # makes the classes easy to import, holds the version
-│   ├── grading.py         # GradingScheme (term and part weights)
-│   ├── student.py         # Student
-│   ├── class_record.py    # ClassRecord
-│   ├── grouping.py        # Group, Grouper, RandomGrouper, BalancedGrouper, LevelGrouper
-│   ├── report.py          # Report, TextReport, ChartReport, ComponentChartReport, GroupReport
-│   └── utils.py           # helper functions
+├── src/
+│   └── gradeview/
+│       ├── __init__.py     # makes the classes easy to import, holds the version
+│       ├── grading.py      # GradingScheme (term and part weights)
+│       ├── student.py      # Student
+│       ├── class_record.py # ClassRecord
+│       ├── grouping.py     # Group, Grouper, RandomGrouper, BalancedGrouper, LevelGrouper
+│       ├── report.py       # Report, TextReport, ChartReport, ComponentChartReport, GroupReport
+│       └── utils.py        # helper functions
 ├── tests/                 # unit tests for each module
 ├── docs/                  # use cases and sequence diagram
 ├── outputs/               # reports and charts made by demo.py
